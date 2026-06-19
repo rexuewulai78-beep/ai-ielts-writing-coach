@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
+import { getUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "IELTS Writing Correction",
   description: "雅思写作批改 — AI 批改 + 老师审核 + 个人错题本",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await getUser();
+
   return (
     <html lang="zh" className="h-full antialiased">
       <body style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-        <Nav />
+        <Nav user={user} />
         <main style={{ flex: 1, maxWidth: 1100, margin: "0 auto", padding: "48px 40px 80px", width: "100%" }}>
           {children}
         </main>

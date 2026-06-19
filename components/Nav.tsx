@@ -1,24 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import { createBrowserClient } from "@/lib/supabase/client";
 
-export function Nav() {
+export function Nav({ user }: { user: { id: string; email: string } | null }) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createBrowserClient();
-  const [user, setUser] = useState<any>(null);
-
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => setUser(user ?? null));
-  }, []);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    setUser(null);
+    document.cookie = "sb-";
     router.push("/login");
+    router.refresh();
   };
 
   return (
@@ -47,42 +42,19 @@ export function Nav() {
 
         {user && (
           <>
-            <Link
-              href="/essays"
-              style={{ color: pathname.startsWith("/essays") ? "var(--text)" : "var(--text-secondary)",
-                textDecoration: "none", transition: "color 0.15s" }}
-            >
-              作文
-            </Link>
-            <Link
-              href="/progress"
-              style={{ color: pathname.startsWith("/progress") ? "var(--text)" : "var(--text-secondary)",
-                textDecoration: "none", transition: "color 0.15s" }}
-            >
-              积累
-            </Link>
+            <Link href="/essays" style={linkStyle(pathname.startsWith("/essays"))}>作文</Link>
+            <Link href="/progress" style={linkStyle(pathname.startsWith("/progress"))}>积累</Link>
           </>
         )}
 
         <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 16 }}>
           {user ? (
             <>
-              <span style={{ fontSize: 12, color: "var(--text-tertiary)" }}>
-                {user.email}
-              </span>
-              <button
-                onClick={handleLogout}
-                style={{ fontSize: 13, color: "var(--text-tertiary)", background: "none",
-                  border: "none", cursor: "pointer", fontFamily: "inherit" }}
-              >
-                退出
-              </button>
+              <span style={{ fontSize: 12, color: "var(--text-tertiary)" }}>{user.email}</span>
+              <button onClick={handleLogout} style={logoutBtnStyle}>退出</button>
             </>
           ) : (
-            <Link
-              href="/login"
-              style={{ color: "var(--blue)", textDecoration: "none", fontSize: 14 }}
-            >
+            <Link href="/login" style={{ color: "var(--blue)", textDecoration: "none", fontSize: 14 }}>
               登录
             </Link>
           )}
@@ -91,3 +63,15 @@ export function Nav() {
     </nav>
   );
 }
+
+function linkStyle(active: boolean): React.CSSProperties {
+  return {
+    color: active ? "var(--text)" : "var(--text-secondary)",
+    textDecoration: "none", transition: "color 0.15s",
+  };
+}
+
+const logoutBtnStyle: React.CSSProperties = {
+  fontSize: 13, color: "var(--text-tertiary)", background: "none",
+  border: "none", cursor: "pointer", fontFamily: "inherit",
+};
