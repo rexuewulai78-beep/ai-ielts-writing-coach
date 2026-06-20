@@ -1,19 +1,16 @@
 "use client";
 
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { createBrowserClient } from "@/lib/supabase/client";
 
 export function Nav({ user }: { user: { id: string; email: string } | null }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const supabase = createBrowserClient();
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    document.cookie = "sb-";
-    router.push("/login");
-    router.refresh();
+    // Clear the Supabase auth cookie
+    document.cookie = "sb-fprefgdbzcomjplslpyh-auth-token=; max-age=0; path=/";
+    // Full page reload so the server re-renders without the cookie
+    window.location.href = "/login";
   };
 
   return (
