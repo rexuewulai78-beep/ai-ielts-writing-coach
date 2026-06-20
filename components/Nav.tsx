@@ -41,6 +41,7 @@ export function Nav({ user }: { user: { id: string; email: string } | null }) {
           <>
             <Link href="/essays" style={linkStyle(pathname.startsWith("/essays"))}>作文</Link>
             <Link href="/progress" style={linkStyle(pathname.startsWith("/progress"))}>积累</Link>
+            <Link href="/students" style={linkStyle(pathname.startsWith("/students"))}>学生</Link>
           </>
         )}
 
