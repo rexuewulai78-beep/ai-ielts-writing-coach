@@ -74,7 +74,7 @@ export default function CorrectionReviewPage() {
             padding: "10px 24px", borderRadius: "var(--radius-sm)", background: "var(--blue)", color: "#fff",
             fontSize: 14, fontWeight: 600, border: "none", cursor: "pointer", opacity: loading ? 0.5 : 1,
           }}>
-            {loading ? "批改中…" : "🤖 运行 AI 批改"}
+            {loading ? "批改中…" : "运行 AI 批改"}
           </button>
         </div>
       ) : (
@@ -147,9 +147,9 @@ function CorrectionEditor({ correction, onSave, onPublish, loading }: {
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, borderTop: "1px solid var(--border)" }}>
                 <thead>
                   <tr style={{ background: "var(--bg)" }}>
-                    <th style={{ padding: "8px 16px", textAlign: "left", fontWeight: 600, color: "var(--text-secondary)", fontSize: 11 }}>❌ 你写的</th>
-                    <th style={{ padding: "8px 16px", textAlign: "left", fontWeight: 600, color: "var(--text-secondary)", fontSize: 11 }}>✅ 应该这样写</th>
-                    <th style={{ padding: "8px 16px", textAlign: "left", fontWeight: 600, color: "var(--text-secondary)", fontSize: 11 }}>💡</th>
+                    <th style={{ padding: "8px 16px", textAlign: "left", fontWeight: 600, color: "var(--text-secondary)", fontSize: 11 }}>你写的</th>
+                    <th style={{ padding: "8px 16px", textAlign: "left", fontWeight: 600, color: "var(--text-secondary)", fontSize: 11 }}>应该这样写</th>
+                    <th style={{ padding: "8px 16px", textAlign: "left", fontWeight: 600, color: "var(--text-secondary)", fontSize: 11 }}></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -180,7 +180,7 @@ function CorrectionEditor({ correction, onSave, onPublish, loading }: {
           padding: "10px 28px", borderRadius: "var(--radius-sm)", background: "var(--green)", color: "#fff",
           fontSize: 14, fontWeight: 600, border: "none", cursor: "pointer", opacity: loading ? 0.5 : 1,
         }}>
-          {loading ? "发布中…" : "✅ 发布批改"}
+          {loading ? "发布中…" : "发布批改"}
         </button>
       </div>
     </div>

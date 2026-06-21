@@ -28,8 +28,10 @@ export async function POST() {
     { student_id: sid, topic_tag: "Education / Online Learning", title: "教育更普惠", wrong_text: "makes education more quality", right_text: "makes education more accessible / democratises education", synonyms: "levels the playing field in education / broadens access to education", example: "Free online courses help democratise education.", context: "讨论在线教育的普惠价值、教育公平" },
     { student_id: sid, topic_tag: "Education / Online Learning", title: "节省时间", wrong_text: "save some times", right_text: "save time", synonyms: "cut down on commuting time / free up time", example: "Students can save time by eliminating the daily commute to school.", context: "讨论在线教育的效率优势" },
   ];
+  // Clear old data first
+  await admin.from("expressions").delete().eq("student_id", sid);
   for (const e of expressions) {
-    const { error } = await admin.from("expressions").upsert(e, { onConflict: "student_id,title" } as any);
+    const { error } = await admin.from("expressions").insert(e);
     if (error) results.push(`Expr fail: ${error.message}`);
   }
   results.push(`Expressions: ${expressions.length} done`);
@@ -47,8 +49,9 @@ export async function POST() {
     { student_id: sid, category: "wrong_form", wrong_text: "would study more effective", right_text: "can study more effectively", note: "effective 是形容词，修饰动词用 effectively", repeat_count: 1, is_fixed: false },
     { student_id: sid, category: "wrong_word", wrong_text: "it hurts their eyesight", right_text: "it harms their eyesight", note: "hurt 是疼的感觉，harm 是伤害", repeat_count: 1, is_fixed: false },
   ];
+  await admin.from("grammar_errors").delete().eq("student_id", sid);
   for (const g of grammar) {
-    const { error } = await admin.from("grammar_errors").upsert(g, { onConflict: "student_id,wrong_text" } as any);
+    const { error } = await admin.from("grammar_errors").insert(g);
     if (error) results.push(`Grammar fail: ${error.message}`);
   }
   results.push(`Grammar: ${grammar.length} done`);
@@ -61,8 +64,9 @@ export async function POST() {
     { student_id: sid, topic: "Education / Online Learning", stance: "for", point_zh: "节省通勤时间，学习更高效", point_en: "Saves commuting time, allowing more efficient study" },
     { student_id: sid, topic: "Education / Online Learning", stance: "for", point_zh: "免费课程让低收入家庭学生也能获得优质教育", point_en: "Free courses make quality education accessible to low-income students" },
   ];
+  await admin.from("arguments").delete().eq("student_id", sid);
   for (const a of args) {
-    const { error } = await admin.from("arguments").upsert(a, { onConflict: "student_id,point_zh" } as any);
+    const { error } = await admin.from("arguments").insert(a);
     if (error) results.push(`Arg fail: ${error.message}`);
   }
   results.push(`Arguments: ${args.length} done`);

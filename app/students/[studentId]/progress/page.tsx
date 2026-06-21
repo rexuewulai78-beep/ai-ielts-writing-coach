@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getUser, createServerClient } from "@/lib/supabase/server";
+import { getUser, createServerClient, getProfile } from "@/lib/supabase/server";
 
 const card = {
   background: "var(--card)", borderRadius: "var(--radius)", padding: 36,
@@ -12,7 +12,7 @@ export default async function StudentProgressPage({ params }: { params: Promise<
   if (!user) return <AuthWall />;
 
   const supabase = await createServerClient();
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  const profile = await getProfile(user.id);
   const isTeacher = profile?.role === "teacher";
   if (!isTeacher && user.id !== studentId) return <div style={{...card, textAlign:"center",padding:"80px"}}><p style={{color:"var(--text-tertiary)",fontSize:14}}>无权访问</p></div>;
 
@@ -39,15 +39,15 @@ export default async function StudentProgressPage({ params }: { params: Promise<
 
       {/* Summary */}
       <div style={{ display:"grid", gap:14, gridTemplateColumns:"repeat(3, 1fr)", marginBottom:28 }}>
-        <CountCard icon="⭐" label="地道表达" count={(expressions || []).length} color="var(--blue)" bg="var(--blue-light)" />
-        <CountCard icon="📝" label="语法错误" count={(grammarErrors || []).length} color="var(--red)" bg="var(--red-light)" />
-        <CountCard icon="🧩" label="写作思路" count={(argumentList || []).length} color="var(--amber)" bg="var(--amber-light)" />
+        <CountCard icon="star" label="地道表达" count={(expressions || []).length} color="var(--blue)" bg="var(--blue-light)" />
+        <CountCard icon="" label="语法错误" count={(grammarErrors || []).length} color="var(--red)" bg="var(--red-light)" />
+        <CountCard icon="puzzle" label="写作思路" count={(argumentList || []).length} color="var(--amber)" bg="var(--amber-light)" />
       </div>
 
       {/* Tabs using tab query param — simplified: show all sections */}
       {/* Expressions */}
       <div style={{...card, marginBottom:20}}>
-        <h2 style={{ fontSize:16, fontWeight:700, marginBottom:16 }}>⭐ 地道表达</h2>
+        <h2 style={{ fontSize:16, fontWeight:700, marginBottom:16 }}>地道表达</h2>
         {(expressions || []).length === 0 ? (
           <p style={{ color:"var(--text-tertiary)", fontSize:13, textAlign:"center", padding:20 }}>暂无记录</p>
         ) : (
@@ -78,7 +78,7 @@ export default async function StudentProgressPage({ params }: { params: Promise<
 
       {/* Grammar */}
       <div style={{...card, marginBottom:20}}>
-        <h2 style={{ fontSize:16, fontWeight:700, marginBottom:16 }}>📝 语法错误</h2>
+        <h2 style={{ fontSize:16, fontWeight:700, marginBottom:16 }}> 语法错误</h2>
         {(grammarErrors || []).length === 0 ? (
           <p style={{ color:"var(--text-tertiary)", fontSize:13, textAlign:"center", padding:20 }}>暂无记录</p>
         ) : (
@@ -87,9 +87,9 @@ export default async function StudentProgressPage({ params }: { params: Promise<
               <thead>
                 <tr style={{ borderBottom:"1px solid var(--border)" }}>
                   <th style={{ padding:"8px 14px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11, letterSpacing:"0.3px" }}>类别</th>
-                  <th style={{ padding:"8px 14px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11 }}>❌ 错误</th>
-                  <th style={{ padding:"8px 14px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11 }}>✅ 正确</th>
-                  <th style={{ padding:"8px 14px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11 }}>💡</th>
+                  <th style={{ padding:"8px 14px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11 }}>错误</th>
+                  <th style={{ padding:"8px 14px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11 }}>正确</th>
+                  <th style={{ padding:"8px 14px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11 }}></th>
                   <th style={{ padding:"8px 14px", textAlign:"center", fontWeight:600, color:"var(--text-secondary)", fontSize:11 }}>次数</th>
                 </tr>
               </thead>
@@ -103,8 +103,8 @@ export default async function StudentProgressPage({ params }: { params: Promise<
                     <td style={{ padding:"10px 14px", color:"var(--green)", fontWeight:500 }}>{g.right_text}</td>
                     <td style={{ padding:"10px 14px", color:"var(--text-secondary)", fontSize:12 }}>{g.note}</td>
                     <td style={{ padding:"10px 14px", textAlign:"center" }}>
-                      {g.repeat_count > 1 ? <span style={{ color:"var(--red)", fontWeight:700 }}>{g.repeat_count}✗</span> : <span style={{ color:"var(--text-tertiary)" }}>1</span>}
-                      {g.is_fixed && <span style={{ display:"block", fontSize:10, color:"var(--green)", marginTop:1 }}>已改正 ✅</span>}
+                      {g.repeat_count > 1 ? <span style={{ color:"var(--red)", fontWeight:700 }}>{g.repeat_count}×</span> : <span style={{ color:"var(--text-tertiary)" }}>1</span>}
+                      {g.is_fixed && <span style={{ display:"block", fontSize:10, color:"var(--green)", marginTop:1 }}>已改正 </span>}
                     </td>
                   </tr>
                 ))}
@@ -116,7 +116,7 @@ export default async function StudentProgressPage({ params }: { params: Promise<
 
       {/* Arguments */}
       <div style={{...card}}>
-        <h2 style={{ fontSize:16, fontWeight:700, marginBottom:16 }}>🧩 写作思路</h2>
+        <h2 style={{ fontSize:16, fontWeight:700, marginBottom:16 }}>写作思路</h2>
         {(argumentList || []).length === 0 ? (
           <p style={{ color:"var(--text-tertiary)", fontSize:13, textAlign:"center", padding:20 }}>暂无记录</p>
         ) : (
@@ -145,7 +145,7 @@ export default async function StudentProgressPage({ params }: { params: Promise<
 function CountCard({ icon, label, count, color, bg }: { icon:string; label:string; count:number; color:string; bg:string }) {
   return (
     <div style={{...card, marginBottom:0, display:"flex", alignItems:"center", gap:14, padding:"22px 24px" }}>
-      <span style={{ fontSize:24 }}>{icon}</span>
+      <span style={{ fontSize:24 }}>{icon === "star" ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> : icon === "puzzle" ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> : icon}</span>
       <div>
         <div style={{ fontSize:22, fontWeight:700, letterSpacing:"-0.3px" }}>{count}</div>
         <div style={{ fontSize:12, color:"var(--text-tertiary)" }}>{label}</div>

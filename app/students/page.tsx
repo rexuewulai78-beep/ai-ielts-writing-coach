@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getUser, createServerClient } from "@/lib/supabase/server";
+import { getUser, createServerClient, getProfile } from "@/lib/supabase/server";
 
 const card = {
   background: "var(--card)", borderRadius: "var(--radius)", padding: 36,
@@ -11,7 +11,7 @@ export default async function StudentsPage() {
   if (!user) return <AuthWall />;
 
   const supabase = await createServerClient();
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  const profile = await getProfile(user.id);
   if (profile?.role !== "teacher") return <div style={{...card, textAlign:"center",padding:"80px"}}><p style={{color:"var(--text-tertiary)",fontSize:14}}>仅老师可访问</p></div>;
 
   // Get all students with stats
@@ -39,7 +39,7 @@ export default async function StudentsPage() {
 
       {(students || []).length === 0 ? (
         <div style={{...card, textAlign:"center", padding:"60px"}}>
-          <p style={{ fontSize:36, marginBottom:12 }}>👥</p>
+          <p style={{ fontSize:36, marginBottom:12 }}><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.3"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></p>
           <p style={{ color:"var(--text-tertiary)", fontSize:14 }}>还没有学生注册</p>
         </div>
       ) : (

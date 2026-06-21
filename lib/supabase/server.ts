@@ -34,16 +34,20 @@ export async function createServerClient() {
   const session = await getSession();
   if (!session) return createClient(URL, ANON_KEY);
 
-  const client = createClient(URL, ANON_KEY, {
+  // Use the access token directly as the Authorization header
+  // This is the most reliable way to get RLS working in server components
+  return createClient(URL, ANON_KEY, {
+    global: {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    },
+  });
+}
+
+// Read profile with service role (bypasses RLS — only for server-side use)
+export async function getProfile(userId: string) {
+  const client = createClient(URL, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-
-  // Use setSession for proper RLS — this is more reliable than global headers
-  const { error } = await client.auth.setSession(session);
-  if (error) {
-    console.error("setSession failed:", error.message);
-    return createClient(URL, ANON_KEY); // fallback to anonymous
-  }
-
-  return client;
+  const { data } = await client.from("profiles").select("role, name").eq("id", userId).single();
+  return data;
 }

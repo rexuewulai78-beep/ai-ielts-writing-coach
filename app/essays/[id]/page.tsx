@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getUser, createServerClient } from "@/lib/supabase/server";
+import { getUser, createServerClient, getProfile } from "@/lib/supabase/server";
 
 const card = {
   background: "var(--card)", borderRadius: "var(--radius)", padding: 36,
@@ -19,7 +19,7 @@ export default async function EssayDetailPage({ params }: { params: Promise<{ id
     .eq("id", id).single();
   if (!essay) notFound();
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  const profile = await getProfile(user.id);
   const isTeacher = profile?.role === "teacher";
   if (!isTeacher && essay.student_id !== user.id) return <div style={{...card, textAlign:"center", padding:"60px"}}><p style={{color:"var(--text-tertiary)"}}>无权访问</p></div>;
 
@@ -90,13 +90,13 @@ export default async function EssayDetailPage({ params }: { params: Promise<{ id
         </div>
       ) : (
         <div style={{...card, textAlign:"center", padding:"60px 40px"}}>
-          <p style={{ fontSize:36, marginBottom:12 }}>⏳</p>
+          <p style={{ fontSize:36, marginBottom:12 }}></p>
           <p style={{ color:"var(--text-tertiary)", fontSize:14 }}>尚未批改，请耐心等待</p>
           {isTeacher && (
             <Link href={`/corrections/${essay.id}`} style={{
               display:"inline-block", marginTop:16, padding:"10px 24px", borderRadius:"var(--radius-sm)",
               background:"var(--blue)", color:"#fff", fontSize:13, fontWeight:600, textDecoration:"none",
-            }}>🤖 开始批改</Link>
+            }}>开始批改</Link>
           )}
         </div>
       )}
@@ -116,9 +116,9 @@ function CorrectionView({ data }: { data: any }) {
               <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13 }}>
                 <thead><tr style={{ background:"var(--bg)" }}>
                   <th style={{ padding:"8px 18px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11, width:30 }}>#</th>
-                  <th style={{ padding:"8px 18px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11 }}>❌ 你写的</th>
-                  <th style={{ padding:"8px 18px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11 }}>✅ 应该这样写</th>
-                  <th style={{ padding:"8px 18px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11 }}>💡</th>
+                  <th style={{ padding:"8px 18px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11 }}>你写的</th>
+                  <th style={{ padding:"8px 18px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11 }}>应该这样写</th>
+                  <th style={{ padding:"8px 18px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11 }}></th>
                 </tr></thead>
                 <tbody>{p.errors.map((e: any, j: number) => (
                   <tr key={j} style={{ borderTop:"1px solid var(--border)" }}>
@@ -135,13 +135,13 @@ function CorrectionView({ data }: { data: any }) {
       ))}
       {data.overall_comment && (
         <div style={{ padding:"20px 24px", borderRadius:"var(--radius-sm)", background:"var(--blue-light)", border:"1px solid #bfdbfe" }}>
-          <div style={{ fontSize:12, fontWeight:600, color:"var(--blue)", marginBottom:8, letterSpacing:"0.3px" }}>🔍 批改总评</div>
+          <div style={{ fontSize:12, fontWeight:600, color:"var(--blue)", marginBottom:8, letterSpacing:"0.3px" }}>批改总评</div>
           <p style={{ fontSize:14, lineHeight:1.8 }}>{data.overall_comment}</p>
         </div>
       )}
       {data.model_essay && (
         <div>
-          <div style={{ fontSize:12, fontWeight:600, color:"var(--text-secondary)", marginBottom:8, letterSpacing:"0.3px" }}>📖 8分范文</div>
+          <div style={{ fontSize:12, fontWeight:600, color:"var(--text-secondary)", marginBottom:8, letterSpacing:"0.3px" }}>8分范文</div>
           <pre style={{ whiteSpace:"pre-wrap", fontFamily:"inherit", fontSize:14, lineHeight:2, background:"var(--bg)", padding:"20px 24px", borderRadius:"var(--radius-sm)", border:"1px solid var(--border)" }}>{data.model_essay}</pre>
         </div>
       )}

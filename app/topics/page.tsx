@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getUser, createServerClient } from "@/lib/supabase/server";
+import { getUser, createServerClient, getProfile } from "@/lib/supabase/server";
 import { createTopic } from "@/app/actions/essays";
 
 const card = {
@@ -12,7 +12,7 @@ export default async function TopicsPage() {
   if (!user) return <div style={{...card, textAlign:"center",padding:"80px"}}><p style={{color:"var(--text-tertiary)",fontSize:14}}>请先 <Link href="/login" style={{color:"var(--blue)",textDecoration:"none"}}>登录</Link></p></div>;
 
   const supabase = await createServerClient();
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  const profile = await getProfile(user.id);
   if (profile?.role !== "teacher") return <div style={{...card, textAlign:"center",padding:"80px"}}><p style={{color:"var(--text-tertiary)",fontSize:14}}>仅老师可访问</p></div>;
 
   const { data: topics } = await supabase.from("topics").select("*").order("created_at", { ascending: false });
@@ -48,7 +48,7 @@ export default async function TopicsPage() {
       {/* List */}
       {(topics || []).length === 0 ? (
         <div style={{...card, textAlign:"center", padding:"60px 40px"}}>
-          <p style={{ fontSize:36, marginBottom:12 }}>📋</p>
+          <p style={{ fontSize:36, marginBottom:12 }}><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.3"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></p>
           <p style={{ color:"var(--text-tertiary)", fontSize:14 }}>还没有题目</p>
         </div>
       ) : (

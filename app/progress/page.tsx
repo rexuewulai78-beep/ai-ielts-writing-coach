@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getUser, createServerClient } from "@/lib/supabase/server";
+import { getUser, createServerClient, getProfile } from "@/lib/supabase/server";
 
 const card = {
   background: "var(--card)", borderRadius: "var(--radius)", padding: 36,
@@ -11,7 +11,7 @@ export default async function ProgressPage() {
   if (!user) return <div style={{...card, textAlign:"center",padding:"80px"}}><p style={{color:"var(--text-tertiary)",fontSize:14}}>请先 <Link href="/login" style={{color:"var(--blue)",textDecoration:"none"}}>登录</Link></p></div>;
 
   const supabase = await createServerClient();
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  const profile = await getProfile(user.id);
   const isTeacher = profile?.role === "teacher";
 
   // Get error entries
@@ -28,11 +28,11 @@ export default async function ProgressPage() {
   });
 
   const typeLabels: Record<string, { label: string; icon: string; color: string }> = {
-    grammar: { label: "语法错误", icon: "📝", color: "var(--red)" },
-    expression: { label: "地道表达", icon: "⭐", color: "var(--blue)" },
-    logic: { label: "逻辑问题", icon: "🧩", color: "var(--amber)" },
-    spelling: { label: "拼写错误", icon: "🔤", color: "var(--red)" },
-    other: { label: "其他", icon: "💬", color: "var(--text-secondary)" },
+    grammar: { label: "语法错误", icon: "", color: "var(--red)" },
+    expression: { label: "地道表达", icon: "star", color: "var(--blue)" },
+    logic: { label: "逻辑问题", icon: "puzzle", color: "var(--amber)" },
+    spelling: { label: "拼写错误", icon: "type", color: "var(--red)" },
+    other: { label: "其他", icon: "message", color: "var(--text-secondary)" },
   };
 
   return (
@@ -63,7 +63,7 @@ export default async function ProgressPage() {
       {/* Error list */}
       {(errors || []).length === 0 ? (
         <div style={{...card, textAlign:"center", padding:"60px 40px" }}>
-          <p style={{ fontSize:36, marginBottom:12 }}>🎉</p>
+          <p style={{ fontSize:36, marginBottom:12 }}></p>
           <p style={{ color:"var(--text-tertiary)", fontSize:14 }}>还没有错误记录，继续保持！</p>
         </div>
       ) : (
@@ -73,9 +73,9 @@ export default async function ProgressPage() {
             <thead>
               <tr style={{ borderBottom:"1px solid var(--border)" }}>
                 <th style={{ padding:"8px 16px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11, letterSpacing:"0.3px" }}>类型</th>
-                <th style={{ padding:"8px 16px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11, letterSpacing:"0.3px" }}>❌ 原文</th>
-                <th style={{ padding:"8px 16px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11, letterSpacing:"0.3px" }}>✅ 应该这样</th>
-                <th style={{ padding:"8px 16px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11, letterSpacing:"0.3px" }}>💡</th>
+                <th style={{ padding:"8px 16px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11, letterSpacing:"0.3px" }}>原文</th>
+                <th style={{ padding:"8px 16px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11, letterSpacing:"0.3px" }}>应该这样</th>
+                <th style={{ padding:"8px 16px", textAlign:"left", fontWeight:600, color:"var(--text-secondary)", fontSize:11, letterSpacing:"0.3px" }}></th>
               </tr>
             </thead>
             <tbody>

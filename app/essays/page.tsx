@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getUser, createServerClient } from "@/lib/supabase/server";
+import { getUser, createServerClient, getProfile } from "@/lib/supabase/server";
 
 const section = {
   background: "var(--card)", borderRadius: "var(--radius)", padding: 40,
@@ -11,7 +11,7 @@ export default async function EssaysPage() {
   if (!user) return <AuthWall />;
 
   const supabase = await createServerClient();
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  const profile = await getProfile(user.id);
   const isTeacher = profile?.role === "teacher";
 
   const query = supabase.from("essays")
@@ -35,7 +35,7 @@ export default async function EssaysPage() {
 
       {(essays || []).length === 0 ? (
         <div style={{ ...section, textAlign: "center", padding: "60px 40px" }}>
-          <p style={{ fontSize: 36, marginBottom: 12 }}>📝</p>
+          <p style={{ fontSize: 36, marginBottom: 12 }}><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></p>
           <p style={{ color: "var(--text-tertiary)", fontSize: 14 }}>还没有作文</p>
           {!isTeacher && (
             <Link href="/essays/new" style={{ color: "var(--blue)", fontSize: 14, textDecoration: "none", marginTop: 8, display: "inline-block" }}>
