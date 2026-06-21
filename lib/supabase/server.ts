@@ -34,13 +34,17 @@ export async function createServerClient() {
   const session = await getSession();
   if (!session) return createClient(URL, ANON_KEY);
 
-  // Use the access token directly as the Authorization header
-  // This is the most reliable way to get RLS working in server components
-  return createClient(URL, ANON_KEY, {
-    global: {
-      headers: { Authorization: `Bearer ${session.access_token}` },
-    },
+  const client = createClient(URL, ANON_KEY, {
+    auth: { autoRefreshToken: false, persistSession: false },
   });
+
+  const { error } = await client.auth.setSession(session);
+  if (error) {
+    console.error("createServerClient setSession failed:", error.message);
+    return createClient(URL, ANON_KEY); // fallback: anonymous
+  }
+
+  return client;
 }
 
 // Read profile with service role (bypasses RLS — only for server-side use)
