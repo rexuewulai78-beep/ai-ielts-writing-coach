@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getUser, createServerClient, getProfile } from "@/lib/supabase/server";
+import { getUser, createServerClient, getProfile, adminQuery } from "@/lib/supabase/server";
 
 const card = {
   background: "var(--card)", borderRadius: "var(--radius)", padding: 36,
@@ -14,8 +14,7 @@ export default async function StudentsPage() {
   const profile = await getProfile(user.id);
   if (profile?.role !== "teacher") return <div style={{...card, textAlign:"center",padding:"80px"}}><p style={{color:"var(--text-tertiary)",fontSize:14}}>仅老师可访问</p></div>;
 
-  // Get all students with stats
-  const { data: students } = await supabase.from("profiles").select("*").eq("role", "student").order("created_at", { ascending: false });
+  const students = await adminQuery("profiles", { select: "*", role: "eq.student", order: "created_at.desc" });
 
   // Get stats per student
   const stats: Record<string, any> = {};

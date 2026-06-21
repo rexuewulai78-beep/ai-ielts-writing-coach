@@ -45,9 +45,29 @@ export async function createServerClient() {
 
 // Read profile with service role (bypasses RLS — only for server-side use)
 export async function getProfile(userId: string) {
-  const client = createClient(URL, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
+  const client = createAdminClient();
   const { data } = await client.from("profiles").select("role, name").eq("id", userId).single();
   return data;
+}
+
+// Admin client — service role, bypasses RLS. Used for cross-user queries on server.
+function createAdminClient() {
+  return createClient(URL, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+}
+
+// Simple query helper using direct REST API — most reliable approach
+export async function adminQuery<T = any>(table: string, params: Record<string, string> = {}): Promise<T[]> {
+  const url = new URL(`${URL}/rest/v1/${table}`);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  const res = await fetch(url.toString(), {
+    headers: {
+      apikey: ANON_KEY,
+      Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY!}`,
+    },
+    cache: "no-store",
+  });
+  if (!res.ok) return [];
+  return res.json();
 }
