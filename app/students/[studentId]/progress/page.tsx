@@ -40,7 +40,7 @@ export default async function StudentProgressPage({ params }: { params: Promise<
       {/* Summary */}
       <div style={{ display:"grid", gap:14, gridTemplateColumns:"repeat(3, 1fr)", marginBottom:28 }}>
         <CountCard icon="star" label="地道表达" count={(expressions || []).length} color="var(--blue)" bg="var(--blue-light)" />
-        <CountCard icon="" label="语法错误" count={(grammarErrors || []).length} color="var(--red)" bg="var(--red-light)" />
+        <CountCard icon="type" label="语法错误" count={(grammarErrors || []).length} color="var(--red)" bg="var(--red-light)" />
         <CountCard icon="puzzle" label="写作思路" count={(argumentList || []).length} color="var(--amber)" bg="var(--amber-light)" />
       </div>
 
@@ -142,10 +142,19 @@ export default async function StudentProgressPage({ params }: { params: Promise<
   );
 }
 
+function IconSVG({ name }: { name: string }) {
+  const s: React.CSSProperties = { width: 22, height: 22 };
+  if (name === "star") return <svg style={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>;
+  if (name === "puzzle") return <svg style={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>;
+  if (name === "type") return <svg style={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>;
+  if (name === "message") return <svg style={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>;
+  return null;
+}
+
 function CountCard({ icon, label, count, color, bg }: { icon:string; label:string; count:number; color:string; bg:string }) {
   return (
     <div style={{...card, marginBottom:0, display:"flex", alignItems:"center", gap:14, padding:"22px 24px" }}>
-      <span style={{ fontSize:24 }}>{icon === "star" ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> : icon === "puzzle" ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> : icon}</span>
+      <IconSVG name={icon} />
       <div>
         <div style={{ fontSize:22, fontWeight:700, letterSpacing:"-0.3px" }}>{count}</div>
         <div style={{ fontSize:12, color:"var(--text-tertiary)" }}>{label}</div>

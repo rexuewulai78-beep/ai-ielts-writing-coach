@@ -50,7 +50,7 @@ export default async function ProgressPage() {
           const count = groups[key]?.length || 0;
           return (
             <div key={key} style={{...card, padding:"22px 24px", marginBottom:0, display:"flex", alignItems:"center", gap:14 }}>
-              <span style={{ fontSize:24 }}>{info.icon}</span>
+              <span style={{ fontSize:24 }}><PIcon name={info.icon} /></span>
               <div>
                 <div style={{ fontSize:22, fontWeight:700, letterSpacing:"-0.3px" }}>{count}</div>
                 <div style={{ fontSize:12, color:"var(--text-tertiary)" }}>{info.label}</div>
@@ -100,4 +100,13 @@ export default async function ProgressPage() {
       )}
     </div>
   );
+}
+
+function PIcon({ name }: { name: string }) {
+  const s = { width: 22, height: 22 };
+  if (name === "star") return <svg style={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>;
+  if (name === "puzzle") return <svg style={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>;
+  if (name === "type") return <svg style={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>;
+  if (name === "message") return <svg style={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>;
+  return null;
 }
