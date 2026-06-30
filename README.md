@@ -43,6 +43,7 @@ Recommended project settings:
 | Framework | Next.js |
 | Install command | `npm ci` |
 | Build command | `npm run edgeone:build` |
+| Root directory | Leave empty / repository root |
 | Start command | platform default |
 | Output directory | platform default for Next.js |
 | Node.js | 20+ |

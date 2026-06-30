@@ -7,7 +7,7 @@ This project targets EdgeOne Makers for the free MVP deployment.
 | Field | Value |
 |---|---|
 | Framework | Next.js |
-| Root directory | `网站` |
+| Root directory | Leave empty / repository root |
 | Install command | `npm ci` |
 | Build command | `npm run edgeone:build` |
 | Output directory | Leave platform default |
