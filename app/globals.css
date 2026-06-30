@@ -339,3 +339,12 @@ body {
   font-size: 15px;
   line-height: 1.8;
 }
+
+@media (max-width: 640px) {
+  .app-nav { padding: 0 16px; }
+  .app-nav-inner { gap: 16px; overflow-x: auto; }
+  .app-main { padding: 32px 20px 56px; }
+  .section-card { padding: 28px 22px; }
+  .dash-card { padding: 20px 22px; }
+  .improve-grid { grid-template-columns: 1fr; }
+}

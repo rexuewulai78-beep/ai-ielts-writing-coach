@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getUser, createServerClient, getProfile } from "@/lib/supabase/server";
+import { runCorrection } from "@/app/actions/corrections";
 
 const card = {
   background: "var(--card)", borderRadius: "var(--radius)", padding: 36,
@@ -24,6 +25,7 @@ export default async function EssayDetailPage({ params }: { params: Promise<{ id
   if (!isTeacher && essay.student_id !== user.id) return <div style={{...card, textAlign:"center", padding:"60px"}}><p style={{color:"var(--text-tertiary)"}}>无权访问</p></div>;
 
   const correction = essay.corrections?.[0];
+  const runCorrectionForEssay = runCorrection.bind(null, essay.id);
 
   return (
     <div>
@@ -87,16 +89,27 @@ export default async function EssayDetailPage({ params }: { params: Promise<{ id
           ) : correction.ai_raw_result ? (
             <CorrectionView data={correction.ai_raw_result} />
           ) : null}
+          <div style={{ marginTop: 24, display:"flex", gap:12, flexWrap:"wrap" }}>
+            <Link href="/review" className="btn btn-primary">
+              考我这些错误
+            </Link>
+            <Link href="/progress" className="btn" style={{ background:"var(--bg)", color:"var(--text-secondary)", border:"1px solid var(--border)" }}>
+              查看错题本
+            </Link>
+          </div>
         </div>
       ) : (
         <div style={{...card, textAlign:"center", padding:"60px 40px"}}>
-          <p style={{ fontSize:36, marginBottom:12 }}></p>
-          <p style={{ color:"var(--text-tertiary)", fontSize:14 }}>尚未批改，请耐心等待</p>
+          <p style={{ color:"var(--text-tertiary)", fontSize:14, marginBottom:16 }}>尚未批改。运行 AI 后会自动生成批改结果和复习题。</p>
+          <form action={runCorrectionForEssay} style={{ display:"inline-flex", gap:12, flexWrap:"wrap", justifyContent:"center" }}>
+            <button type="submit" className="btn btn-primary">
+              运行 AI 批改
+            </button>
+          </form>
           {isTeacher && (
-            <Link href={`/corrections/${essay.id}`} style={{
-              display:"inline-block", marginTop:16, padding:"10px 24px", borderRadius:"var(--radius-sm)",
-              background:"var(--blue)", color:"#fff", fontSize:13, fontWeight:600, textDecoration:"none",
-            }}>开始批改</Link>
+            <Link href={`/corrections/${essay.id}`} className="btn" style={{
+              display:"inline-flex", marginTop:16, background:"var(--bg)", color:"var(--text-secondary)", border:"1px solid var(--border)",
+            }}>老师审核页</Link>
           )}
         </div>
       )}

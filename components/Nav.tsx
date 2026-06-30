@@ -3,8 +3,9 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 
-export function Nav({ user }: { user: { id: string; email: string } | null }) {
+export function Nav({ user, role }: { user: { id: string; email: string } | null; role: string | null }) {
   const pathname = usePathname();
+  const isTeacher = role === "teacher";
 
   const handleLogout = () => {
     document.cookie = "sb-fprefgdbzcomjplslpyh-auth-token=; max-age=0; path=/";
@@ -21,9 +22,11 @@ export function Nav({ user }: { user: { id: string; email: string } | null }) {
 
         {user && (
           <>
+            <Link href="/review" className={linkClass("/review")}>复习</Link>
             <Link href="/essays" className={linkClass("/essays")}>作文</Link>
             <Link href="/progress" className={linkClass("/progress")}>积累</Link>
-            <Link href="/students" className={linkClass("/students")}>学生</Link>
+            {isTeacher && <Link href="/topics" className={linkClass("/topics")}>题库</Link>}
+            {isTeacher && <Link href="/students" className={linkClass("/students")}>学生</Link>}
           </>
         )}
 

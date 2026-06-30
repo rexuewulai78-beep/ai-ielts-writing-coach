@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI IELTS Writing Coach
 
-## Getting Started
+AI-first IELTS writing practice app: students submit Task 2 essays, get AI corrections, collect review cards, and practice with an AI tutor.
 
-First, run the development server:
+## Local Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Required Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env.local` for local development, and configure the same variables in EdgeOne Makers:
 
-## Learn More
+```bash
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+DEEPSEEK_API_KEY=
+```
 
-To learn more about Next.js, take a look at the following resources:
+Never expose `SUPABASE_SERVICE_ROLE_KEY` or `DEEPSEEK_API_KEY` to client-side code.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Database
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Run migrations in Supabase SQL Editor:
 
-## Deploy on Vercel
+1. `db/migration-v2.sql`
+2. `db/migration-v3-fix-rls.sql`
+3. `db/migration-v4-ai-study-mvp.sql`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploy on EdgeOne Makers
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Use EdgeOne Makers as the primary free deployment target.
+
+Recommended project settings:
+
+| Setting | Value |
+|---|---|
+| Framework | Next.js |
+| Install command | `npm ci` |
+| Build command | `npm run edgeone:build` |
+| Start command | platform default |
+| Output directory | platform default for Next.js |
+| Node.js | 20+ |
+
+Important:
+
+- Do not enable static export. This app uses Server Actions, API routes, cookies, Supabase service-role calls, and DeepSeek API calls.
+- Configure all four required environment variables in the EdgeOne dashboard before deploying.
+- After deployment, test login, essay correction, AI chat, and `/review`.
+
+## Verification
+
+Before deployment:
+
+```bash
+npm run lint
+npm run build
+```

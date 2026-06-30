@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { createBrowserClient } from "@/lib/supabase/client";
 import { runCorrection, publishCorrection } from "@/app/actions/corrections";
@@ -13,18 +13,23 @@ const card = {
 export default function CorrectionReviewPage() {
   const { essayId } = useParams<{ essayId: string }>();
   const router = useRouter();
-  const supabase = createBrowserClient();
 
   const [essay, setEssay] = useState<any>(null);
   const [correction, setCorrection] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<any>(null);
+  const [canPublish, setCanPublish] = useState(false);
 
   useEffect(() => {
+    const supabase = createBrowserClient();
     supabase.from("essays").select("*, profiles:student_id(name, email), topics:topic_id(title_zh), corrections(*)").eq("id", essayId).single().then(({ data }) => {
+      const currentCorrection = data?.corrections?.[0];
+      const currentResult = currentCorrection?.teacher_edited_result || currentCorrection?.ai_raw_result || null;
       setEssay(data);
-      setCorrection(data?.corrections?.[0]);
+      setCorrection(currentCorrection);
+      setEditing(currentResult);
+      setCanPublish(Boolean(currentResult));
     });
   }, [essayId]);
 
@@ -40,6 +45,15 @@ export default function CorrectionReviewPage() {
     await publishCorrection(essayId, editing);
     router.push(`/essays/${essayId}`);
   };
+
+  const handleValidEdit = useCallback((edited: any) => {
+    setEditing(edited);
+    setCanPublish(true);
+  }, []);
+
+  const handleInvalidEdit = useCallback(() => {
+    setCanPublish(false);
+  }, []);
 
   if (!essay) return <div style={{ padding: 40, color: "var(--text-tertiary)" }}>加载中…</div>;
 
@@ -80,22 +94,42 @@ export default function CorrectionReviewPage() {
       ) : (
         <CorrectionEditor
           correction={correction}
-          onSave={(edited: any) => setEditing(edited)}
+          onSave={handleValidEdit}
+          onInvalid={handleInvalidEdit}
           onPublish={handlePublish}
           loading={loading}
+          canPublish={canPublish}
         />
       )}
     </div>
   );
 }
 
-function CorrectionEditor({ correction, onSave, onPublish, loading }: {
-  correction: any; onSave: (d: any) => void; onPublish: () => void; loading: boolean;
+function CorrectionEditor({ correction, onSave, onInvalid, onPublish, loading, canPublish }: {
+  correction: any;
+  onSave: (d: any) => void;
+  onInvalid: () => void;
+  onPublish: () => void;
+  loading: boolean;
+  canPublish: boolean;
 }) {
   const data = correction.teacher_edited_result || correction.ai_raw_result;
   const [json, setJson] = useState(JSON.stringify(data, null, 2));
+  const [preview, setPreview] = useState(data);
+  const [parseError, setParseError] = useState("");
 
-  useEffect(() => { onSave(JSON.parse(json)); }, [json]);
+  const handleJsonChange = (value: string) => {
+    setJson(value);
+    try {
+      const parsed = JSON.parse(value);
+      setPreview(parsed);
+      setParseError("");
+      onSave(parsed);
+    } catch (err) {
+      setParseError(err instanceof Error ? err.message : "JSON 格式不正确");
+      onInvalid();
+    }
+  };
 
   return (
     <div>
@@ -118,7 +152,7 @@ function CorrectionEditor({ correction, onSave, onPublish, loading }: {
         </h2>
         <textarea
           value={json}
-          onChange={(e) => setJson(e.target.value)}
+          onChange={(e) => handleJsonChange(e.target.value)}
           rows={30}
           style={{
             width: "100%", padding: "16px", borderRadius: "var(--radius-sm)",
@@ -126,18 +160,23 @@ function CorrectionEditor({ correction, onSave, onPublish, loading }: {
             fontSize: 12, fontFamily: "monospace", lineHeight: 1.5, outline: "none", resize: "vertical",
           }}
         />
+        {parseError && (
+          <p style={{ marginTop: 10, padding: "10px 14px", borderRadius: "var(--radius-sm)", background: "var(--red-light)", color: "var(--red)", fontSize: 12 }}>
+            JSON 格式有误：{parseError}
+          </p>
+        )}
       </div>
 
       {/* Preview */}
       <div style={{...card, marginBottom: 20}}>
         <h2 style={{ fontSize: 13, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 12 }}>批改预览</h2>
-        {data?.overall_comment && (
+        {preview?.overall_comment && (
           <div style={{ padding: "16px 20px", borderRadius: "var(--radius-sm)", background: "var(--blue-light)", border: "1px solid #bfdbfe", marginBottom: 16 }}>
             <div style={{ fontSize: 11, fontWeight: 600, color: "var(--blue)", marginBottom: 6, letterSpacing: "0.3px" }}>总评</div>
-            <p style={{ fontSize: 13, lineHeight: 1.8 }}>{data.overall_comment}</p>
+            <p style={{ fontSize: 13, lineHeight: 1.8 }}>{preview.overall_comment}</p>
           </div>
         )}
-        {data?.paragraphs?.map((p: any, i: number) => (
+        {preview?.paragraphs?.map((p: any, i: number) => (
           <div key={i} style={{ marginBottom: 16, border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", overflow: "hidden" }}>
             <div style={{ padding: "10px 16px", background: "var(--bg)", fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", borderBottom: "1px solid var(--border)" }}>
               {p.label}
@@ -165,20 +204,20 @@ function CorrectionEditor({ correction, onSave, onPublish, loading }: {
             )}
           </div>
         ))}
-        {data?.model_essay && (
+        {preview?.model_essay && (
           <div>
             <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6, letterSpacing: "0.3px" }}>8分范文</div>
             <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit", fontSize: 13, lineHeight: 1.8,
-              background: "var(--bg)", padding: "16px 20px", borderRadius: "var(--radius-sm)" }}>{data.model_essay}</pre>
+              background: "var(--bg)", padding: "16px 20px", borderRadius: "var(--radius-sm)" }}>{preview.model_essay}</pre>
           </div>
         )}
       </div>
 
       {/* Actions */}
       <div style={{ display: "flex", gap: 12 }}>
-        <button onClick={onPublish} disabled={loading} style={{
+        <button onClick={onPublish} disabled={loading || !canPublish} style={{
           padding: "10px 28px", borderRadius: "var(--radius-sm)", background: "var(--green)", color: "#fff",
-          fontSize: 14, fontWeight: 600, border: "none", cursor: "pointer", opacity: loading ? 0.5 : 1,
+          fontSize: 14, fontWeight: 600, border: "none", cursor: "pointer", opacity: loading || !canPublish ? 0.5 : 1,
         }}>
           {loading ? "发布中…" : "发布批改"}
         </button>

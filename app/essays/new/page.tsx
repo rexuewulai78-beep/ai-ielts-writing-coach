@@ -24,7 +24,7 @@ export default async function NewEssayPage() {
 
       <div style={{...card, maxWidth:720}}>
         <h1 style={{ fontSize:20, fontWeight:700, letterSpacing:"-0.3px", marginBottom:4 }}>提交作文</h1>
-        <p style={{ color:"var(--text-secondary)", fontSize:13, marginBottom:28 }}>写完作文后提交，老师会为你批改</p>
+        <p style={{ color:"var(--text-secondary)", fontSize:13, marginBottom:28 }}>提交后进入作文详情页，运行 AI 批改并生成错题复习。</p>
 
         <form action={submitEssay} style={{ display:"flex", flexDirection:"column", gap:20 }}>
           <div>

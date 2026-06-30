@@ -7,7 +7,7 @@ export async function GET() {
 
   const authCookie = all.find((c) => c.name.endsWith("-auth-token"));
 
-  let parseResult: any = { found: !!authCookie };
+  const parseResult: any = { found: !!authCookie };
 
   if (authCookie) {
     parseResult.name = authCookie.name;

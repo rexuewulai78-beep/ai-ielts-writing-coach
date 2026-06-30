@@ -18,6 +18,13 @@ export default async function ProgressPage() {
   let query = supabase.from("error_entries").select("*, essays:essay_id(title)").order("created_at", { ascending: false });
   if (!isTeacher) query = query.eq("student_id", user.id);
   const { data: errors } = await query;
+  const { data: reviewItems } = await supabase
+    .from("review_items")
+    .select("id, prompt, expected_answer, mastery_score, due_at, item_type, review_attempts(id)")
+    .eq("user_id", user.id)
+    .order("due_at", { ascending: true })
+    .limit(30);
+  const currentTime = new Date().getTime();
 
   // Group by type
   const groups: Record<string, any[]> = {};
@@ -59,6 +66,36 @@ export default async function ProgressPage() {
           );
         })}
       </div>
+
+      {(reviewItems || []).length > 0 && (
+        <div style={{...card, marginBottom:28}}>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:16, marginBottom:16 }}>
+            <h2 style={{ fontSize:13, fontWeight:600, color:"var(--text-secondary)", letterSpacing:"0.3px" }}>复习卡片</h2>
+            <Link href="/review" className="btn btn-primary">今日复习</Link>
+          </div>
+          <div style={{ display:"grid", gap:12 }}>
+            {reviewItems!.map((item: any) => {
+              const due = item.due_at ? new Date(item.due_at) : null;
+              const isDue = due ? due.getTime() <= currentTime : true;
+              return (
+                <div key={item.id} style={{ border:"1px solid var(--border)", borderRadius:"var(--radius-sm)", padding:"16px 18px", background:isDue ? "var(--blue-light)" : "var(--card)" }}>
+                  <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, marginBottom:8 }}>
+                    <span className={`badge ${isDue ? "blue" : "green"}`}>{isDue ? "待复习" : "已安排"}</span>
+                    <span style={{ fontSize:12, color:"var(--text-tertiary)" }}>
+                      掌握度 {item.mastery_score || 0}/5 · 已答 {item.review_attempts?.length || 0} 次
+                    </span>
+                  </div>
+                  <div style={{ fontSize:14, lineHeight:1.7, marginBottom:6 }}>{item.prompt}</div>
+                  <div style={{ fontSize:12, color:"var(--text-secondary)" }}>
+                    参考：<span style={{ color:"var(--green)", fontWeight:600 }}>{item.expected_answer}</span>
+                    {due && ` · 下次 ${due.toLocaleDateString("zh-CN")}`}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Error list */}
       {(errors || []).length === 0 ? (

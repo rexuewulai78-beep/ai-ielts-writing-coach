@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
-const URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 async function getSession(): Promise<{ access_token: string; refresh_token: string } | null> {
@@ -22,7 +22,7 @@ async function getSession(): Promise<{ access_token: string; refresh_token: stri
 export async function getUser() {
   const session = await getSession();
   if (!session) return null;
-  const res = await fetch(`${URL}/auth/v1/user`, {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { Authorization: `Bearer ${session.access_token}`, apikey: ANON_KEY },
     cache: "no-store",
   });
@@ -32,16 +32,16 @@ export async function getUser() {
 
 export async function createServerClient() {
   const session = await getSession();
-  if (!session) return createClient(URL, ANON_KEY);
+  if (!session) return createClient(SUPABASE_URL, ANON_KEY);
 
-  const client = createClient(URL, ANON_KEY, {
+  const client = createClient(SUPABASE_URL, ANON_KEY, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
   const { error } = await client.auth.setSession(session);
   if (error) {
     console.error("createServerClient setSession failed:", error.message);
-    return createClient(URL, ANON_KEY); // fallback: anonymous
+    return createClient(SUPABASE_URL, ANON_KEY); // fallback: anonymous
   }
 
   return client;
@@ -56,14 +56,14 @@ export async function getProfile(userId: string) {
 
 // Admin client — service role, bypasses RLS. Used for cross-user queries on server.
 function createAdminClient() {
-  return createClient(URL, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+  return createClient(SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 }
 
 // Simple query helper using direct REST API — most reliable approach
 export async function adminQuery<T = any>(table: string, params: Record<string, string> = {}): Promise<T[]> {
-  const url = new URL(`${URL}/rest/v1/${table}`);
+  const url = new URL(`${SUPABASE_URL}/rest/v1/${table}`);
   Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
   const res = await fetch(url.toString(), {
     headers: {
